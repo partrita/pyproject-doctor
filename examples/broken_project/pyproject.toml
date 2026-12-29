@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "broken-app"
+version = "0.2.0"
+description = "Deliberately messy project used to demo pyproject-doctor."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "requests>=2.31",
+  "Requests>=2.31",
+  "pandas",
+  "numpy==2.0.0",
+  "rich",
+  "flask >= ",
+  "broken-app>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "mypy>=1.10"]
+docs = [{ include-group = "doc" }]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/missing_pkg"]
+
+[tool.uv]

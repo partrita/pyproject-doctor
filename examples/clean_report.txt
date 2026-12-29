@@ -1,0 +1,6 @@
+pyproject-doctor 0.1.0 · target: examples/clean_project
+TOML parser: tomllib · 48 rules (0 disabled) · 3 Python file(s) scanned · 1 core dependency(ies) · 6 uv.lock package(s)
+
+Summary: 0 finding(s) — 0 high, 0 medium, 0 low · fail-on: low → PASS
+
+No findings. This project looks healthy.

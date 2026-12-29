@@ -1,0 +1,309 @@
+{
+  "tool": "pyproject-doctor",
+  "version": "0.1.0",
+  "target": "examples/broken_project",
+  "summary": {
+    "total": 28,
+    "high": 2,
+    "medium": 12,
+    "low": 14,
+    "fail_on": "medium",
+    "status": "FAIL"
+  },
+  "rules": {
+    "total": 48,
+    "disabled": []
+  },
+  "stats": {
+    "dependencies": 5,
+    "optional_dependencies": 2,
+    "dependency_groups": 2,
+    "python_files": 3,
+    "imports": 4,
+    "uv_lock_packages": 3,
+    "toml_parser": "tomllib"
+  },
+  "findings": [
+    {
+      "rule": "PDC203",
+      "name": "python-version-mismatch",
+      "severity": "high",
+      "title": ".python-version conflicts with requires-python",
+      "message": ".python-version pins Python 3.10, but requires-python \">=3.11\" does not allow 3.10",
+      "path": ".python-version",
+      "line": 1,
+      "hint": "either set .python-version to a version allowed by requires-python (for example 3.11), or relax requires-python so it includes 3.10 (e.g. \">=3.10\")"
+    },
+    {
+      "rule": "PDC303",
+      "name": "self-dependency",
+      "severity": "high",
+      "title": "Project depends on itself",
+      "message": "the project depends on itself ('broken-app>=1.0')",
+      "path": "pyproject.toml",
+      "line": 18,
+      "hint": "remove 'broken-app' from the dependencies - it is the package built from this pyproject.toml"
+    },
+    {
+      "rule": "PDC108",
+      "name": "missing-readme-field",
+      "severity": "medium",
+      "title": "README not wired to [project]",
+      "message": "a README file exists (README.md) but [project].readme is not set",
+      "path": "pyproject.toml",
+      "line": 5,
+      "hint": "add readme = \"README.md\" under [project]"
+    },
+    {
+      "rule": "PDC113",
+      "name": "license-file-missing",
+      "severity": "medium",
+      "title": "No LICENSE file",
+      "message": "no LICENSE/COPYING file found in the project root",
+      "path": "LICENSE",
+      "line": null,
+      "hint": "add a LICENSE file (for example the MIT license text) to the repository root"
+    },
+    {
+      "rule": "PDC124",
+      "name": "wheel-packages-missing",
+      "severity": "medium",
+      "title": "Wheel package path missing",
+      "message": "[tool.hatch.build.targets.wheel].packages entry 'src/missing_pkg' does not exist",
+      "path": "pyproject.toml",
+      "line": 29,
+      "hint": "fix the path (src layout: \"src/<package>\") or create the package directory"
+    },
+    {
+      "rule": "PDC301",
+      "name": "invalid-dependency",
+      "severity": "medium",
+      "title": "Invalid dependency string",
+      "message": "[project].dependencies: invalid requirement 'flask >= ': invalid specifier clause '>='",
+      "path": "pyproject.toml",
+      "line": 17,
+      "hint": "rewrite it as a valid PEP 508 requirement, e.g. \"package>=1.0\""
+    },
+    {
+      "rule": "PDC302",
+      "name": "duplicate-dependency",
+      "severity": "medium",
+      "title": "Duplicate dependency",
+      "message": "package 'requests' is listed 2 times in [project].dependencies: \"requests>=2.31\", \"Requests>=2.31\"",
+      "path": "pyproject.toml",
+      "line": 12,
+      "hint": "keep one entry (merge the constraints) and remove the duplicate 'requests>=2.31'"
+    },
+    {
+      "rule": "PDC305",
+      "name": "duplicate-dev-groups",
+      "severity": "medium",
+      "title": "Duplicate dev dependency groups",
+      "message": "packages listed in both [project.optional-dependencies].dev and [dependency-groups].dev: pytest",
+      "path": "pyproject.toml",
+      "line": 22,
+      "hint": "pick one convention: PEP 735 [dependency-groups].dev (used by uv) or the dev extra"
+    },
+    {
+      "rule": "PDC306",
+      "name": "missing-dependency-group",
+      "severity": "medium",
+      "title": "Undefined dependency group",
+      "message": "[dependency-groups].docs includes undefined group 'doc'",
+      "path": "pyproject.toml",
+      "line": 26,
+      "hint": "define doc = [...] under [dependency-groups] or fix the include-group name"
+    },
+    {
+      "rule": "PDC308",
+      "name": "undeclared-import",
+      "severity": "medium",
+      "title": "Undeclared third-party import",
+      "message": "module 'httpx' is imported (src/broken_app/main.py) but no dependency declares it",
+      "path": "src/broken_app/main.py",
+      "line": null,
+      "hint": "add the package that provides \"httpx\" to [project].dependencies (or the appropriate optional group), or remove the import; silence with [tool.pyproject-doctor].undeclared-ignore = [\"httpx\"]"
+    },
+    {
+      "rule": "PDC308",
+      "name": "undeclared-import",
+      "severity": "medium",
+      "title": "Undeclared third-party import",
+      "message": "module 'yaml' is imported (src/broken_app/main.py) but no dependency declares it",
+      "path": "src/broken_app/main.py",
+      "line": null,
+      "hint": "add the package that provides \"yaml\" to [project].dependencies (or the appropriate optional group), or remove the import; silence with [tool.pyproject-doctor].undeclared-ignore = [\"yaml\"]"
+    },
+    {
+      "rule": "PDC403",
+      "name": "uv-lock-requires-python-drift",
+      "severity": "medium",
+      "title": "uv.lock requires-python drift",
+      "message": "uv.lock requires-python \">=3.9\" differs from [project].requires-python \">=3.11\"",
+      "path": "uv.lock",
+      "line": 2,
+      "hint": "run `uv lock` to refresh the lockfile"
+    },
+    {
+      "rule": "PDC404",
+      "name": "uv-lock-project-mismatch",
+      "severity": "medium",
+      "title": "uv.lock project version mismatch",
+      "message": "pyproject version 0.2.0 differs from uv.lock version 0.0.9 for 'broken-app'",
+      "path": "uv.lock",
+      "line": 6,
+      "hint": "run `uv lock` to refresh the lockfile"
+    },
+    {
+      "rule": "PDC405",
+      "name": "uv-lock-stale-dependencies",
+      "severity": "medium",
+      "title": "uv.lock missing direct dependencies",
+      "message": "direct dependencies missing from uv.lock: pandas, numpy, rich",
+      "path": "uv.lock",
+      "line": null,
+      "hint": "run `uv lock` (or `uv add`) so the lockfile matches [project].dependencies"
+    },
+    {
+      "rule": "PDC110",
+      "name": "readme-too-short",
+      "severity": "low",
+      "title": "README is very short",
+      "message": "README.md has only 73 character(s) - too short to explain the project",
+      "path": "README.md",
+      "line": 1,
+      "hint": "add a one-line pitch, install instructions and a usage example"
+    },
+    {
+      "rule": "PDC111",
+      "name": "readme-no-badges",
+      "severity": "low",
+      "title": "README has no badges",
+      "message": "README.md contains no badges (CI / version / Python / license)",
+      "path": "README.md",
+      "line": 1,
+      "hint": "add shields.io or GitHub Actions badges at the top of the README"
+    },
+    {
+      "rule": "PDC115",
+      "name": "deprecated-license-table",
+      "severity": "low",
+      "title": "Deprecated license table",
+      "message": "license = { ... } table is deprecated by PEP 639",
+      "path": "pyproject.toml",
+      "line": 10,
+      "hint": "use an SPDX string instead: license = \"MIT\" and license-files = [\"LICENSE\"]"
+    },
+    {
+      "rule": "PDC117",
+      "name": "missing-authors",
+      "severity": "low",
+      "title": "Missing authors",
+      "message": "[project].authors is missing or empty",
+      "path": "pyproject.toml",
+      "line": null,
+      "hint": "add authors = [{ name = \"Your Name\", email = \"you@example.com\" }]"
+    },
+    {
+      "rule": "PDC118",
+      "name": "missing-urls",
+      "severity": "low",
+      "title": "Missing project URLs",
+      "message": "[project.urls] is missing",
+      "path": "pyproject.toml",
+      "line": null,
+      "hint": "add [project.urls] with Homepage / Repository / Issues links"
+    },
+    {
+      "rule": "PDC304",
+      "name": "unpinned-dependency",
+      "severity": "low",
+      "title": "Unpinned core dependency",
+      "message": "runtime dependency 'pandas' has no version constraint",
+      "path": "pyproject.toml",
+      "line": 14,
+      "hint": "add a compatible range, e.g. \"pandas>=1.0\" (or \"pandas>=1.0,<2\")"
+    },
+    {
+      "rule": "PDC304",
+      "name": "unpinned-dependency",
+      "severity": "low",
+      "title": "Unpinned core dependency",
+      "message": "runtime dependency 'rich' has no version constraint",
+      "path": "pyproject.toml",
+      "line": 16,
+      "hint": "add a compatible range, e.g. \"rich>=1.0\" (or \"rich>=1.0,<2\")"
+    },
+    {
+      "rule": "PDC307",
+      "name": "unused-dependency",
+      "severity": "low",
+      "title": "Possibly unused core dependency",
+      "message": "'pandas' is declared in [project].dependencies but no import of 'pandas' was found in 3 Python file(s)",
+      "path": "pyproject.toml",
+      "line": 14,
+      "hint": "remove it from [project].dependencies if unused, or keep it (CLI/plugin-only dependency) and add \"pandas\" to [tool.pyproject-doctor].unused-ignore"
+    },
+    {
+      "rule": "PDC307",
+      "name": "unused-dependency",
+      "severity": "low",
+      "title": "Possibly unused core dependency",
+      "message": "'numpy' is declared in [project].dependencies but no import of 'numpy' was found in 3 Python file(s)",
+      "path": "pyproject.toml",
+      "line": 15,
+      "hint": "remove it from [project].dependencies if unused, or keep it (CLI/plugin-only dependency) and add \"numpy\" to [tool.pyproject-doctor].unused-ignore"
+    },
+    {
+      "rule": "PDC307",
+      "name": "unused-dependency",
+      "severity": "low",
+      "title": "Possibly unused core dependency",
+      "message": "'rich' is declared in [project].dependencies but no import of 'rich' was found in 3 Python file(s)",
+      "path": "pyproject.toml",
+      "line": 16,
+      "hint": "remove it from [project].dependencies if unused, or keep it (CLI/plugin-only dependency) and add \"rich\" to [tool.pyproject-doctor].unused-ignore"
+    },
+    {
+      "rule": "PDC502",
+      "name": "gitignore-incomplete",
+      "severity": "low",
+      "title": ".gitignore misses common patterns",
+      "message": ".gitignore is missing common patterns: __pycache__/, .venv/",
+      "path": ".gitignore",
+      "line": null,
+      "hint": "add __pycache__/, .venv/ to .gitignore"
+    },
+    {
+      "rule": "PDC503",
+      "name": "missing-tests",
+      "severity": "low",
+      "title": "No tests found",
+      "message": "no tests/ directory or test_*.py files found",
+      "path": "tests",
+      "line": null,
+      "hint": "add a tests/ directory with pytest tests (e.g. tests/test_cli.py)"
+    },
+    {
+      "rule": "PDC504",
+      "name": "missing-changelog",
+      "severity": "low",
+      "title": "No CHANGELOG",
+      "message": "no CHANGELOG file found in the project root",
+      "path": "CHANGELOG.md",
+      "line": null,
+      "hint": "add CHANGELOG.md following Keep a Changelog"
+    },
+    {
+      "rule": "PDC505",
+      "name": "missing-ci-config",
+      "severity": "low",
+      "title": "No CI configuration",
+      "message": "no CI configuration found (.github/workflows, ci/, .gitlab-ci.yml)",
+      "path": "ci/ci.yml",
+      "line": null,
+      "hint": "add .github/workflows/ci.yml or keep a template in ci/ci.yml"
+    }
+  ],
+  "warnings": []
+}
