@@ -1,8 +1,8 @@
 # pyproject-doctor report
 
-- **Tool**: pyproject-doctor 0.1.0
+- **Tool**: pyproject-doctor 0.2.0
 - **Target**: `examples/broken_project`
-- **Result**: **FAIL** (fail-on `medium`) · 3 Python file(s) scanned · TOML parser `tomllib`
+- **Result**: **FAIL** (fail-on `medium`) · 3 Python file(s) scanned · TOML parser `toml-lite`
 
 ## Summary
 

@@ -8,8 +8,10 @@ if [ -n "${PYPROJECT_DOCTOR_BIN:-}" ]; then
   BIN="$PYPROJECT_DOCTOR_BIN"
 elif command -v pyproject-doctor >/dev/null 2>&1; then
   BIN="pyproject-doctor"
+elif [ -x target/release/pyproject-doctor ]; then
+  BIN="target/release/pyproject-doctor"
 else
-  BIN="python3 -m pyproject_doctor"
+  BIN="cargo run --quiet --release --"
 fi
 
 run_broken() {

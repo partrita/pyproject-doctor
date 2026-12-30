@@ -1,6 +1,6 @@
 {
   "tool": "pyproject-doctor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "target": "examples/broken_project",
   "summary": {
     "total": 28,
@@ -21,7 +21,7 @@
     "python_files": 3,
     "imports": 4,
     "uv_lock_packages": 3,
-    "toml_parser": "tomllib"
+    "toml_parser": "toml-lite"
   },
   "findings": [
     {

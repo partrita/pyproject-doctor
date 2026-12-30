@@ -2,41 +2,48 @@
 
 [![CI](https://github.com/partrita/pyproject-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/partrita/pyproject-doctor/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/partrita/pyproject-doctor?color=blue)](https://github.com/partrita/pyproject-doctor/releases)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
-[![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](pyproject.toml)
+[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg?logo=rust&logoColor=white)](Cargo.toml)
+[![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-**Your `pyproject.toml` has five things wrong. Find them in one second — with the exact fix line.**
+**Your `pyproject.toml` has five things wrong. Find them in a few milliseconds — with the exact fix line.**
 
-`pyproject-doctor` inspects a Python repository and reports what is broken, stale or missing in its packaging metadata:
+`pyproject-doctor` is a zero-dependency Rust CLI that inspects a Python repository and reports what is broken, stale or missing in its packaging metadata:
 
 - **`pyproject.toml`** — PEP 621 metadata (name, version, description, readme, license, authors, urls, `requires-python`), `[build-system]`, `[tool.hatch…wheel].packages`, invalid PEP 508 dependency strings, duplicate/self/unpinned dependencies, dev-group duplication, `include-group` mistakes and cycles.
-- **Dependencies vs. code** — scans every `*.py` with `ast` and flags **possibly unused** core dependencies, **undeclared** third-party imports (skipping `try/except ImportError` optional-import guards) and local modules that **shadow** a dependency.
+- **Dependencies vs. code** — scans every `*.py` and flags **possibly unused** core dependencies, **undeclared** third-party imports (skipping `try/except ImportError` optional-import guards) and local modules that **shadow** a dependency.
 - **`uv.lock`** — parse errors, `requires-python` drift, stale project version, direct dependencies missing from the lock, and a missing lockfile in a uv project.
 - **`.python-version`** — malformed file, and versions that `requires-python` does not allow.
 - **`LICENSE`, `README.md`, `.gitignore`, tests, changelog, CI** — missing pieces and their concrete fixes.
 
 Every finding carries a rule id, severity (`high` / `medium` / `low`), file location, a one-line explanation and a **fix hint with the exact key or command**.
 
-- **Zero runtime dependencies** — Python 3.10+; uses stdlib `tomllib` on 3.11+ and ships its own `toml-lite` parser as the Python 3.10 fallback
+- **Single static binary, zero runtime dependencies** — pure Rust, only the `regex` crate; links statically with musl (2.2 MB stripped), no Python, no libc
 - **One command, one exit code** — `0` below threshold · `1` finding at/above `--fail-on` · `2` invalid option / missing path
 - **Three report formats** — terminal text, GitHub Step Summary-ready Markdown, JSON
 - **Deterministic output** — no timestamps in reports, so a CI dogfood step can assert the committed examples are unchanged
+- **4–6.5× faster than the Python v0.1.0** on a 2,000-module project with a 3,000-package `uv.lock` (see the benchmark below)
 
-## Quick start
+## Install
 
-No install needed — run straight from git with [`uvx`](https://docs.astral.sh/uv/):
-
-```bash
-uvx --from git+https://github.com/partrita/pyproject-doctor pyproject-doctor check .
-```
-
-Or install it:
+Download the static `x86_64-unknown-linux-musl` binary from the [latest release](https://github.com/partrita/pyproject-doctor/releases/latest):
 
 ```bash
-pip install git+https://github.com/partrita/pyproject-doctor
-# PyPI release is planned — until then install from git (or clone + pip install -e .)
+curl -fsSL -o pyproject-doctor \
+  https://github.com/partrita/pyproject-doctor/releases/download/v0.2.0/pyproject-doctor-x86_64-unknown-linux-musl
+chmod +x pyproject-doctor
+./pyproject-doctor version
 ```
+
+Or build from source (Rust 1.80+):
+
+```bash
+cargo install --git https://github.com/partrita/pyproject-doctor --tag v0.2.0
+# or from a clone:
+cargo build --release            # target/release/pyproject-doctor
+```
+
+The v0.1.0 Python implementation stays available in git history at tag `v0.1.0`.
 
 Try the bundled examples:
 
@@ -56,8 +63,8 @@ pyproject-doctor version
 
 ```text
 $ pyproject-doctor check examples/broken_project
-pyproject-doctor 0.1.0 · target: examples/broken_project
-TOML parser: tomllib · 48 rules (0 disabled) · 3 Python file(s) scanned · 5 core dependency(ies) · 3 uv.lock package(s)
+pyproject-doctor 0.2.0 · target: examples/broken_project
+TOML parser: toml-lite · 48 rules (0 disabled) · 3 Python file(s) scanned · 5 core dependency(ies) · 3 uv.lock package(s)
 
 Summary: 28 finding(s) — 2 high, 12 medium, 14 low · fail-on: medium → FAIL
 
@@ -152,8 +159,8 @@ The same command on [`examples/clean_project`](examples/clean_project) — PEP 6
 
 ```text
 $ pyproject-doctor check examples/clean_project --fail-on low
-pyproject-doctor 0.1.0 · target: examples/clean_project
-TOML parser: tomllib · 48 rules (0 disabled) · 3 Python file(s) scanned · 1 core dependency(ies) · 6 uv.lock package(s)
+pyproject-doctor 0.2.0 · target: examples/clean_project
+TOML parser: toml-lite · 48 rules (0 disabled) · 3 Python file(s) scanned · 1 core dependency(ies) · 6 uv.lock package(s)
 
 Summary: 0 finding(s) — 0 high, 0 medium, 0 low · fail-on: low → PASS
 
@@ -165,12 +172,12 @@ JSON shape (`--format json`, abbreviated):
 ```json
 {
   "tool": "pyproject-doctor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "target": "examples/broken_project",
   "summary": {"total": 28, "high": 2, "medium": 12, "low": 14, "fail_on": "medium", "status": "FAIL"},
   "rules": {"total": 48, "disabled": []},
   "stats": {"python_files": 3, "imports": 4, "dependencies": 5, "optional_dependencies": 2,
-            "dependency_groups": 2, "uv_lock_packages": 3, "toml_parser": "tomllib"},
+            "dependency_groups": 2, "uv_lock_packages": 3, "toml_parser": "toml-lite"},
   "findings": [
     {"rule": "PDC203", "name": "python-version-mismatch", "severity": "high",
      "title": ".python-version conflicts with requires-python",
@@ -261,12 +268,33 @@ JSON shape (`--format json`, abbreviated):
 
 ## How the checks work
 
-- **TOML parsing** — Python 3.11+ uses stdlib `tomllib`; on Python 3.10 a bundled `toml-lite` parser handles the subset found in `pyproject.toml` and `uv.lock` (tables, arrays of tables, dotted/quoted keys, multi-line strings and arrays, inline tables, comments). Both paths are tested against each other; the report header shows which parser ran.
+- **TOML parsing** — a bundled dependency-free parser (`src/toml.rs`, reported as `toml-lite`) handles tables, arrays of tables, dotted/quoted keys, multi-line strings and arrays, inline tables, comments, integers/floats/booleans and ISO-8601 date strings, and reports parse errors with the same wording and line numbers as Python's `tomllib` (`src/toml.rs` mirrors the `tomllib` error messages for the common failure modes).
 - **PEP 440 specifiers** — a small built-in specifier engine (no `packaging` dependency) validates `requires-python` and every dependency clause, evaluates wildcards (`==3.12.*`), `~=`, exclusive comparisons and checks whether a specifier has any lower bound.
 - **PEP 508 requirements** — names, extras, specifiers, markers and direct URLs are parsed; malformed strings are reported with the exact fragment that failed.
-- **Import scanning** — every `*.py` under the target is parsed with `ast` (relative imports skipped; `.venv`, `build`, `dist`, caches and `*.egg-info` skipped). Imports inside `try` blocks whose `except` catches `ImportError`, `ModuleNotFoundError`, `Exception` or bare `except` are treated as **optional** — they count as "declared" for `PDC308`/`PDC307` but never cause an undeclared-import finding. Common distribution → import-name mismatches are mapped (`pyyaml`→`yaml`, `pillow`→`PIL`, `opencv-python`→`cv2`, `beautifulsoup4`→`bs4`, `scikit-learn`→`sklearn`, `python-dateutil`→`dateutil`, `biopython`→`Bio`, …).
+- **Import scanning** — every `*.py` under the target is tokenized and its top-level `import` / `from … import` statements collected (`src/pyscan.rs`: relative imports skipped; `.venv`, `build`, `dist`, caches and `*.egg-info` skipped; strings, comments and f-strings are ignored). Imports inside `try` blocks whose `except` catches `ImportError`, `ModuleNotFoundError`, `Exception` or bare `except` are treated as **optional** — they count as "declared" for `PDC308`/`PDC307` but never cause an undeclared-import finding. Common distribution → import-name mismatches are mapped (`pyyaml`→`yaml`, `pillow`→`PIL`, `opencv-python`→`cv2`, `beautifulsoup4`→`bs4`, `scikit-learn`→`sklearn`, `python-dateutil`→`dateutil`, `biopython`→`Bio`, …). The stdlib list is Python 3.12's `sys.stdlib_module_names`.
 - **Unused dependencies are a heuristic** — `PDC307` only inspects `[project].dependencies` (never optional extras, where CLI-only tools like `pytest`/`ruff` live) and is `low` severity. CLI-only or plugin dependencies can be silenced with `unused-ignore`.
 - **Python version membership** — `.python-version` `3.12` is evaluated as `3.12.0` against `requires-python`; comments and blank lines are ignored; `PDC203` triggers only when the specifier rejects the pin.
+
+## Benchmark: Rust v0.2.0 vs Python v0.1.0
+
+Warm median of 3 runs (Python 3.12 vs the static release binary), byte-identical output on every case (after the two
+documented label differences: version `0.2.0` vs `0.1.0` and `toml-lite` vs `tomllib`).
+Synthetic projects: `big_project` = 2,209 files (4.0 MB: 2,000 Python modules + 200 test files with imports, classes,
+f-strings, `try/except` optional imports), a 3,000-package `uv.lock` and a 100 KB README; `findings_project` = 300 modules
+and a pyproject with 120 undeclared dependencies, 60 duplicate pairs and invalid entries (~150 findings).
+
+| Workload | Python v0.1.0 | Rust v0.2.0 | Speed-up |
+|---|---:|---:|---:|
+| `check big_project` (text) | 1.223 s | 0.188 s | **6.50×** |
+| `check big_project --format json` | 1.213 s | 0.194 s | **6.26×** |
+| `check big_project --format markdown` | 1.209 s | 0.197 s | **6.14×** |
+| `check big_project --fail-on low --format json` | 1.183 s | 0.191 s | **6.20×** |
+| `check findings_project --fail-on low` (text) | 0.085 s | 0.021 s | **3.99×** |
+| `check findings_project --fail-on low --format json` | 0.087 s | 0.022 s | **4.04×** |
+| `check findings_project --fail-on low --format markdown` | 0.086 s | 0.021 s | **4.03×** |
+| `check findings_project --fail-on low --format json --output out.json` | 0.087 s | 0.022 s | **4.04×** |
+| `rules --format json` | 0.038 s | 0.0008 s | **49.7×** |
+| `version` (process startup) | 0.038 s | 0.0006 s | **61.0×** |
 
 ## CLI reference
 
@@ -307,8 +335,10 @@ Unknown keys, unknown rule tokens and wrong types are reported under **Warnings*
 ```yaml
 - name: pyproject-doctor
   run: |
-    uvx --from git+https://github.com/partrita/pyproject-doctor \
-      pyproject-doctor check . --fail-on medium --format markdown --output doctor.md
+    curl -fsSL -o pyproject-doctor \
+      https://github.com/partrita/pyproject-doctor/releases/download/v0.2.0/pyproject-doctor-x86_64-unknown-linux-musl
+    chmod +x pyproject-doctor
+    ./pyproject-doctor check . --fail-on medium --format markdown --output doctor.md
 
 - name: Publish the report
   if: always()
@@ -317,27 +347,28 @@ Unknown keys, unknown rule tokens and wrong types are reported under **Warnings*
 
 The step fails (exit 1) when a finding at or above `--fail-on` exists, and `doctor.md` is ready for the job summary.
 
-This repository keeps its workflow template in [`ci/ci.yml`](ci/ci.yml) (the publishing token had no `workflows` scope). **Copy `ci/ci.yml` to `.github/workflows/ci.yml`** to enable it: ruff + pytest on Python 3.10–3.13 (so the `toml-lite` fallback runs on 3.10), wheel/sdist build, and a dogfood step that runs `examples/run_demo.sh` and fails if the committed reports are stale.
+This repository keeps its workflow template in [`ci/ci.yml`](ci/ci.yml) (the publishing token had no `workflows` scope). **Copy `ci/ci.yml` to `.github/workflows/ci.yml`** to enable it: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, release build, CLI exit-code smoke tests, a dogfood step that runs `examples/run_demo.sh` and fails if the committed reports are stale, and a static musl build job.
 
 ## Development
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-ruff check .
-pytest                 # 236 tests
-bash examples/run_demo.sh   # regenerate examples/report.{txt,md,json} and examples/clean_report.txt
+cargo build --release          # target/release/pyproject-doctor
+cargo test                     # 126 tests
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+bash examples/run_demo.sh      # regenerate examples/report.{txt,md,json} and examples/clean_report.txt
 ```
 
 ## How this project is tested
 
-- **TOML readers**: `toml-lite` is compared against `tomllib` on a feature-complete document and on the real example `pyproject.toml` / `uv.lock`; every syntax error path checked for line/column; the whole check engine is run again with `tomllib` disabled to exercise the Python 3.10 path and must produce identical findings.
+- **TOML parser**: matches `tomllib` error wording and line numbers on the common failure modes (unterminated strings, unclosed arrays/inline tables, duplicate keys, invalid values, bad headers); parses the example `pyproject.toml` / `uv.lock`, arrays of tables, dotted/quoted keys, multi-line strings and inline tables.
 - **PEP 440 / PEP 508**: version ordering, wildcards, `~=`, `!=`, boundaries, no-lower-bound detection, requirement parsing including markers, extras, URLs and invalid strings.
-- **Import scanning**: `ast`-based scanning, optional `try/except` imports, syntax-error warnings, skipped directories, distribution→import mapping, local module discovery.
+- **Import scanning**: tokenizer-based scanning of `import`/`from` statements, optional `try/except` imports (handler bodies included), syntax-error warnings with line numbers, skipped directories, distribution→import mapping, local module discovery.
 - **Rules**: 48 unique ids/names with valid severities and lookup by id or name.
 - **Checks**: every rule has a positive test (copied from the clean baseline with one thing broken) and a clean negative test; plus config (`disable`, ignore lists, warnings), grouping cycles, `uv.lock` edge cases (`[tool.uv].package = false`, whitespace-equivalent specifier), and the missing/poisoned `pyproject.toml` paths.
-- **CLI**: exit codes (`0`/`1`/`2`), all formats, `--output`, `--fail-on` thresholds, `--disable`, default `.` target, `python -m pyproject_doctor`.
-- **Dogfood**: committed `examples/report.{txt,md,json}` and `clean_report.txt` must match fresh runs byte-for-byte (they carry the same `tomllib` header on Python 3.11+).
+- **CLI**: exit codes (`0`/`1`/`2`), all formats, `--output`, `--fail-on` thresholds, `--disable`, default `.` target, verbatim argparse help texts and error messages.
+- **Dogfood**: committed `examples/report.{txt,md,json}` and `clean_report.txt` must match fresh runs byte-for-byte.
+- **Parity**: a 136-case Python-v0.1.0-vs-Rust-v0.2.0 CLI harness (argparse surface, help/usage texts, error messages, every example, 17 synthetic projects covering all 48 rules, real-world Python source scanning, TOML/import errors, `--output` files and exit codes) is **136/136 byte-identical** after normalising the version string and the `tomllib` → `toml-lite` parser label.
 
 ## Roadmap
 
@@ -346,7 +377,6 @@ bash examples/run_demo.sh   # regenerate examples/report.{txt,md,json} and examp
 - [ ] Poetry / PDM / pip-tools lockfile awareness (`poetry.lock`, `pdm.lock`)
 - [ ] Suggested version constraints from the installed environment (`--suggest-pins`)
 - [ ] GitHub Actions annotations output (`--format github`)
-- [ ] PyPI release (`pip install pyproject-doctor`)
 
 ## License
 

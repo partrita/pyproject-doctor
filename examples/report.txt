@@ -1,5 +1,5 @@
-pyproject-doctor 0.1.0 · target: examples/broken_project
-TOML parser: tomllib · 48 rules (0 disabled) · 3 Python file(s) scanned · 5 core dependency(ies) · 3 uv.lock package(s)
+pyproject-doctor 0.2.0 · target: examples/broken_project
+TOML parser: toml-lite · 48 rules (0 disabled) · 3 Python file(s) scanned · 5 core dependency(ies) · 3 uv.lock package(s)
 
 Summary: 28 finding(s) — 2 high, 12 medium, 14 low · fail-on: medium → FAIL
 
