@@ -9,7 +9,7 @@ description = "Diagnose a Python repository: pyproject.toml, uv.lock, .python-ve
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Kim Taeyun" }]
+authors = [{ name = "Taeyoon Kim" }]
 keywords = [
     "pyproject",
     "packaging",

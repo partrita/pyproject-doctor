@@ -216,7 +216,7 @@ def test_license_classifier_match_after_update(clean_project):
 def test_missing_authors_and_urls(clean_project):
     replace_in(
         clean_project / CLEAN_PYPROJECT,
-        'authors = [{ name = "Kim Taeyun", email = "partrita@users.noreply.github.com" }]\n',
+        'authors = [{ name = "Taeyoon Kim", email = "partrita@users.noreply.github.com" }]\n',
         "",
     )
     replace_in(

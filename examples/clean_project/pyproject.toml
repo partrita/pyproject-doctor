@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Kim Taeyun", email = "partrita@users.noreply.github.com" }]
+authors = [{ name = "Taeyoon Kim", email = "partrita@users.noreply.github.com" }]
 keywords = ["example", "clean", "pyproject"]
 classifiers = [
   "Development Status :: 4 - Beta",

@@ -350,4 +350,4 @@ bash examples/run_demo.sh   # regenerate examples/report.{txt,md,json} and examp
 
 ## License
 
-MIT © 2026 Kim Taeyun — see [LICENSE](LICENSE).
+MIT © 2026 Taeyoon Kim — see [LICENSE](LICENSE).
